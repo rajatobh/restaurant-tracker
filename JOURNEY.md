@@ -15,3 +15,11 @@ What we tried, what failed, and why we chose each approach.
 **App logic separate from the UI.** Code lives in the `restaurant_tracker` package, and Streamlit will only call into it. That way the logic can be tested without opening a browser.
 
 **One line of pytest config.** Running plain `pytest` couldn't find our package, because it doesn't add the project root to Python's import path. Setting `pythonpath = ["."]` in `pyproject.toml` fixes that.
+
+## Step 2: Tracker
+
+**Two tables instead of one.** `restaurants` holds facts about a place and `visits` will hold what I thought of it. With one table, visiting a place three times would store its cuisine three times, and the copies could drift apart. It also means restaurants imported later are simply ones with no visits yet.
+
+**The database checks the data too.** Rules like "price is 1 to 4" live in the table itself, so bad data is rejected whichever part of the app sends it.
+
+**Link checking is off by default in SQLite.** In a quick test it accepted a visit to a restaurant that didn't exist. `connect()` turns the check on every time, and a test makes sure it stays on.
