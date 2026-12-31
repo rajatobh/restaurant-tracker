@@ -20,9 +20,29 @@ A personal app for logging the Sacramento-area restaurants I've visited, asking 
 
 Python 3.13, SQLite, Chroma, Claude API, Streamlit, pytest
 
+## Setup
+
+You need Python 3.13. These commands are for macOS or Linux.
+
+```bash
+git clone https://github.com/rajatobh/restaurant-tracker.git
+cd restaurant-tracker
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Run the tests:
+
+```bash
+pytest
+```
+
+The app doesn't need an API key yet. When it does, copy `.env.example` to `.env` and add your key there.
+
 ## Roadmap
 
-- [ ] 1. Project setup
+- [x] 1. Project setup
 - [ ] 2. Tracker: database and add/edit/list/delete functions
 - [ ] 3. Streamlit UI
 - [ ] 4. Semantic search over notes

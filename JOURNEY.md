@@ -11,3 +11,7 @@ What we tried, what failed, and why we chose each approach.
 **What failed:** the first Chroma test crashed on both versions. The cause was our test, not Python: Chroma collection names need at least 3 characters and we had used `"t"`. Reading the full error avoided blaming the wrong thing.
 
 **Dependencies arrive when they're used.** Streamlit, Chroma and the Claude SDK get added in the steps that need them, so each one has a clear reason in the git history.
+
+**App logic separate from the UI.** Code lives in the `restaurant_tracker` package, and Streamlit will only call into it. That way the logic can be tested without opening a browser.
+
+**One line of pytest config.** Running plain `pytest` couldn't find our package, because it doesn't add the project root to Python's import path. Setting `pythonpath = ["."]` in `pyproject.toml` fixes that.
