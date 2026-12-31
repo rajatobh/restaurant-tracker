@@ -27,3 +27,5 @@ What we tried, what failed, and why we chose each approach.
 **"Would go back" has three answers: definitely, yes or no.** "No" gives a clear rule for never recommending a place, and "definitely" is a stronger signal for ranking by taste. It's stored on each visit, so the latest visit can decide if my opinion changes.
 
 **Dates are stored as text like `2026-12-01`.** SQLite has no date type. This format sorts correctly as plain text, and the table rejects impossible dates such as February 30.
+
+**Plain functions and plain SQL.** Each function takes the database connection as its first argument, so tests can pass in a temporary one. We skipped an ORM (a library that writes SQL for you) because two tables don't need it, and the SQL stays easy to read and explain.
