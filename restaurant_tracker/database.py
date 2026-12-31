@@ -16,6 +16,19 @@ CREATE TABLE IF NOT EXISTS restaurants (
 )
 """
 
+CREATE_VISITS = """
+CREATE TABLE IF NOT EXISTS visits (
+    id            INTEGER PRIMARY KEY,
+    restaurant_id INTEGER NOT NULL REFERENCES restaurants (id),
+    -- date() returns something different for impossible dates like 2026-02-30
+    visited_on    TEXT NOT NULL CHECK (visited_on IS date(visited_on)),
+    mood          TEXT,
+    good          TEXT,
+    bad           TEXT,
+    would_go_back TEXT NOT NULL CHECK (would_go_back IN ('definitely', 'yes', 'no'))
+)
+"""
+
 
 def connect(path=DEFAULT_PATH):
     """Open the database, creating the file and tables if they don't exist."""
@@ -29,4 +42,5 @@ def connect(path=DEFAULT_PATH):
     connection.execute("PRAGMA foreign_keys = ON")
 
     connection.execute(CREATE_RESTAURANTS)
+    connection.execute(CREATE_VISITS)
     return connection

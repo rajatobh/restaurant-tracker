@@ -23,3 +23,7 @@ What we tried, what failed, and why we chose each approach.
 **The database checks the data too.** Rules like "price is 1 to 4" live in the table itself, so bad data is rejected whichever part of the app sends it.
 
 **Link checking is off by default in SQLite.** In a quick test it accepted a visit to a restaurant that didn't exist. `connect()` turns the check on every time, and a test makes sure it stays on.
+
+**"Would go back" has three answers: definitely, yes or no.** "No" gives a clear rule for never recommending a place, and "definitely" is a stronger signal for ranking by taste. It's stored on each visit, so the latest visit can decide if my opinion changes.
+
+**Dates are stored as text like `2026-12-01`.** SQLite has no date type. This format sorts correctly as plain text, and the table rejects impossible dates such as February 30.
