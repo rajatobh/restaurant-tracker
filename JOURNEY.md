@@ -1,0 +1,13 @@
+# Journey
+
+What we tried, what failed, and why we chose each approach.
+
+## Step 1: Setup
+
+**Ignore rules before anything else.** Git keeps history, so a key committed once stays there even after the file is deleted. `.gitignore` was the first commit, before any secrets or personal data existed.
+
+**Python 3.13 over 3.14.** We installed Chroma, Streamlit, the Claude SDK and pytest on both versions and ran a small Chroma query on each. Both worked, but 3.14 showed a deprecation warning from inside Chroma, so we picked the quieter one.
+
+**What failed:** the first Chroma test crashed on both versions. The cause was our test, not Python: Chroma collection names need at least 3 characters and we had used `"t"`. Reading the full error avoided blaming the wrong thing.
+
+**Dependencies arrive when they're used.** Streamlit, Chroma and the Claude SDK get added in the steps that need them, so each one has a clear reason in the git history.
