@@ -2,8 +2,19 @@ import sqlite3
 
 import pytest
 
-from restaurant_tracker.restaurants import add_restaurant, update_restaurant
-from restaurant_tracker.visits import add_visit, get_visit, list_visits
+from restaurant_tracker.restaurants import (
+    add_restaurant,
+    delete_restaurant,
+    get_restaurant,
+    update_restaurant,
+)
+from restaurant_tracker.visits import (
+    add_visit,
+    delete_visit,
+    get_visit,
+    list_visits,
+    update_visit,
+)
 
 
 @pytest.fixture
@@ -75,3 +86,75 @@ def test_invalid_visit_is_not_saved(db, cafe):
     with pytest.raises(sqlite3.IntegrityError):
         add_visit(db, cafe, "2026-12-01", "maybe")
     assert list_visits(db) == []
+
+
+def test_update_changes_only_the_chosen_visit(db, cafe):
+    other_cafe = add_restaurant(db, "Other Cafe")
+    first = add_visit(db, cafe, "2026-11-01", "yes", good="noodles")
+    second = add_visit(db, cafe, "2026-12-01", "yes", good="curry")
+
+    updated = update_visit(
+        db,
+        first,
+        restaurant_id=other_cafe,
+        visited_on="2026-11-02",
+        would_go_back="no",
+        mood="loud",
+        good="music",
+        bad="cold food",
+    )
+
+    assert updated is True
+    visit = get_visit(db, first)
+    assert visit["name"] == "Other Cafe"
+    assert visit["visited_on"] == "2026-11-02"
+    assert visit["would_go_back"] == "no"
+    assert (visit["mood"], visit["good"], visit["bad"]) == ("loud", "music", "cold food")
+    assert get_visit(db, second)["good"] == "curry"
+
+
+def test_invalid_update_keeps_the_old_visit(db, cafe):
+    visit_id = add_visit(db, cafe, "2026-12-01", "yes", good="noodles")
+    with pytest.raises(sqlite3.IntegrityError):
+        update_visit(
+            db,
+            visit_id,
+            restaurant_id=cafe,
+            visited_on="2026-12-01",
+            would_go_back="maybe",
+            mood=None,
+            good="changed",
+            bad=None,
+        )
+    assert get_visit(db, visit_id)["good"] == "noodles"
+
+
+def test_delete_removes_only_the_chosen_visit(db, cafe):
+    first = add_visit(db, cafe, "2026-11-01", "yes")
+    second = add_visit(db, cafe, "2026-12-01", "yes")
+    assert delete_visit(db, first) is True
+    assert [visit["id"] for visit in list_visits(db)] == [second]
+    assert get_restaurant(db, cafe) is not None
+
+
+def test_restaurant_can_be_deleted_once_its_visits_are_gone(db, cafe):
+    visit_id = add_visit(db, cafe, "2026-12-01", "yes")
+    delete_visit(db, visit_id)
+    assert delete_restaurant(db, cafe) is True
+
+
+def test_update_and_delete_report_an_unknown_id(db, cafe):
+    assert delete_visit(db, 999) is False
+    assert (
+        update_visit(
+            db,
+            999,
+            restaurant_id=cafe,
+            visited_on="2026-12-01",
+            would_go_back="yes",
+            mood=None,
+            good=None,
+            bad=None,
+        )
+        is False
+    )

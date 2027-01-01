@@ -35,3 +35,5 @@ What we tried, what failed, and why we chose each approach.
 **Editing needs every field.** If the fields were optional, forgetting one would silently blank it. The edit form will have all the values anyway.
 
 **Visits are read with a JOIN.** Restaurant details are stored once and attached when visits are read. Renaming a restaurant therefore updates every past visit, which a test confirms.
+
+**Deleting a visit keeps the restaurant.** The facts about a place are still true without the visit. The catch: a restaurant added by mistake has to be deleted separately, or it could later look like somewhere new to recommend.

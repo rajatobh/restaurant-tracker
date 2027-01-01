@@ -43,7 +43,7 @@ The app doesn't need an API key yet. When it does, copy `.env.example` to `.env`
 ## Roadmap
 
 - [x] 1. Project setup
-- [ ] 2. Tracker: database and add/edit/list/delete functions
+- [x] 2. Tracker: database and add/edit/list/delete functions
 - [ ] 3. Streamlit UI
 - [ ] 4. Semantic search over notes
 - [ ] 5. Q&A with citations (RAG)

@@ -44,3 +44,30 @@ def list_visits(db):
     return db.execute(
         SELECT_VISITS + "ORDER BY visits.visited_on DESC, visits.id DESC"
     ).fetchall()
+
+
+def update_visit(
+    db, visit_id, restaurant_id, visited_on, would_go_back, mood, good, bad
+):
+    """Replace a visit's details. Returns False if the id doesn't exist.
+
+    Every field is required, so a forgotten one can't be blanked by accident.
+    """
+    with db:
+        cursor = db.execute(
+            """
+            UPDATE visits
+            SET restaurant_id = ?, visited_on = ?, would_go_back = ?,
+                mood = ?, good = ?, bad = ?
+            WHERE id = ?
+            """,
+            (restaurant_id, visited_on, would_go_back, mood, good, bad, visit_id),
+        )
+    return cursor.rowcount == 1
+
+
+def delete_visit(db, visit_id):
+    """Delete a visit but keep its restaurant. Returns False if the id doesn't exist."""
+    with db:
+        cursor = db.execute("DELETE FROM visits WHERE id = ?", (visit_id,))
+    return cursor.rowcount == 1
