@@ -1,5 +1,6 @@
 """Opens the SQLite database and creates its tables."""
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -30,9 +31,13 @@ CREATE TABLE IF NOT EXISTS visits (
 """
 
 
-def connect(path=DEFAULT_PATH):
-    """Open the database, creating the file and tables if they don't exist."""
-    path = Path(path)
+def connect(path=None):
+    """Open the database, creating the file and tables if they don't exist.
+
+    Without a path, uses the DATABASE_PATH setting if there is one, and
+    otherwise data/restaurants.db.
+    """
+    path = Path(path or os.environ.get("DATABASE_PATH") or DEFAULT_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     connection = sqlite3.connect(path)

@@ -37,3 +37,13 @@ What we tried, what failed, and why we chose each approach.
 **Visits are read with a JOIN.** Restaurant details are stored once and attached when visits are read. Renaming a restaurant therefore updates every past visit, which a test confirms.
 
 **Deleting a visit keeps the restaurant.** The facts about a place are still true without the visit. The catch: a restaurant added by mistake has to be deleted separately, or it could later look like somewhere new to recommend.
+
+## Step 3: Streamlit UI
+
+**Pages only show things.** They call the tracker functions and contain no SQL, so the logic stays testable without a UI.
+
+**A new database connection each time a page runs.** Streamlit reruns the whole page on every click, possibly in a different thread, and SQLite connections are tied to the thread that opened them. Opening a local file is fast, so we open and close one each time instead of sharing it.
+
+**Private by default.** Streamlit's default settings made the app reachable from other devices on the network and sent usage statistics. `.streamlit/config.toml` turns both off.
+
+**Notes are shown exactly as typed.** Streamlit reads `$...$` as a math formula, so "$5 or $6" could come out garbled. Notes are shown as plain text, and names and details have their special characters escaped.

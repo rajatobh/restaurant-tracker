@@ -1,0 +1,9 @@
+[server]
+# Only this computer can open the app, not others on the same network
+address = "localhost"
+# Don't ask for an email address the first time the app runs
+showEmailPrompt = false
+
+[browser]
+# Don't send usage statistics to Streamlit
+gatherUsageStats = false

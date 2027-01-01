@@ -32,6 +32,14 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+Start the app, which opens in your browser:
+
+```bash
+streamlit run app.py
+```
+
+Visits are saved in `data/restaurants.db`. To use a different file, set `DATABASE_PATH`.
+
 Run the tests:
 
 ```bash

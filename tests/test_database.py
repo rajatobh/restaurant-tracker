@@ -46,3 +46,10 @@ def test_reopening_the_database_keeps_the_data(tmp_path):
     second = connect(path)
     assert second.execute("SELECT name FROM restaurants").fetchone()["name"] == "Test Cafe"
     second.close()
+
+
+def test_database_path_setting_is_used(tmp_path, monkeypatch):
+    path = tmp_path / "from_setting.db"
+    monkeypatch.setenv("DATABASE_PATH", str(path))
+    connect().close()
+    assert path.exists()
