@@ -1,13 +1,14 @@
 """Runs the real app without a browser, using a temporary database."""
 
 from contextlib import closing
+from datetime import date
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from restaurant_tracker.database import connect
 from restaurant_tracker.restaurants import add_restaurant, list_restaurants
-from restaurant_tracker.visits import add_visit
+from restaurant_tracker.visits import add_visit, list_visits
 
 
 @pytest.fixture(autouse=True)
@@ -40,6 +41,11 @@ def type_new_option(selectbox, text):
 def saved_restaurants():
     with closing(connect()) as db:
         return [dict(row) for row in list_restaurants(db)]
+
+
+def saved_visits():
+    with closing(connect()) as db:
+        return [dict(row) for row in list_visits(db)]
 
 
 def test_visits_page_says_when_there_are_no_visits():
@@ -104,3 +110,49 @@ def test_cuisine_reuses_the_spelling_already_saved():
     app.button[0].click().run()
 
     assert [row["cuisine"] for row in saved_restaurants()] == ["Thai", "Thai"]
+
+
+def test_visit_form_needs_a_restaurant_first():
+    app = open_app("add_visit")
+    assert "Add a restaurant first" in app.info[0].value
+    assert not app.selectbox
+
+
+def test_visit_can_be_added_from_the_form():
+    with closing(connect()) as db:
+        add_restaurant(db, "Other Cafe")
+        cafe = add_restaurant(db, "Test Cafe")
+
+    app = open_app("add_visit")
+    field(app.selectbox, "Restaurant").set_value(cafe)
+    field(app.date_input, "Date").set_value(date(2026, 12, 1))
+    field(app.segmented_control, "Would you go back?").set_value("definitely")
+    field(app.text_input, "Mood").set_value(" cozy ")
+    field(app.text_area, "The good").set_value("great noodles")
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert "Saved your visit to Test Cafe" in app.success[0].value
+    assert field(app.text_area, "The good").value == ""
+    [visit] = saved_visits()
+    assert visit["restaurant_id"] == cafe
+    assert visit["visited_on"] == "2026-12-01"
+    assert visit["would_go_back"] == "definitely"
+    assert (visit["mood"], visit["good"], visit["bad"]) == ("cozy", "great noodles", None)
+
+
+def test_incomplete_visit_shows_an_error_and_keeps_the_notes():
+    with closing(connect()) as db:
+        cafe = add_restaurant(db, "Test Cafe")
+
+    app = open_app("add_visit")
+    field(app.text_area, "The good").set_value("great noodles")
+    app.button[0].click().run()
+    assert app.error[0].value == "Please choose a restaurant."
+
+    field(app.selectbox, "Restaurant").set_value(cafe)
+    app.button[0].click().run()
+    assert app.error[0].value == "Please say whether you'd go back."
+
+    assert field(app.text_area, "The good").value == "great noodles"
+    assert saved_visits() == []

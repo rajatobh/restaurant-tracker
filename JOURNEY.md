@@ -51,3 +51,7 @@ What we tried, what failed, and why we chose each approach.
 **Cuisine and type are dropdowns that accept new entries.** A fixed list would always be missing something, and a plain text box would collect "Thai", "thai" and "THAI". The form also reuses a saved spelling when only the capital letters differ. It can't tell that "Thai food" means "Thai", so that part is up to me.
 
 **The form empties after a save but not after a mistake.** Streamlit's `clear_on_submit` option clears it either way, which would throw away everything typed when only the name was missing. We give the form a new key after each save instead.
+
+**Every restaurant in the visit dropdown has a unique label.** Streamlit identifies a choice by its label, so two places with the same name and details could save a visit to the wrong one. Matching labels get the restaurant's id added.
+
+**"Would you go back?" starts empty.** A preselected answer is easy to save by accident, and this one decides what gets recommended.
