@@ -47,3 +47,7 @@ What we tried, what failed, and why we chose each approach.
 **Private by default.** Streamlit's default settings made the app reachable from other devices on the network and sent usage statistics. `.streamlit/config.toml` turns both off.
 
 **Notes are shown exactly as typed.** Streamlit reads `$...$` as a math formula, so "$5 or $6" could come out garbled. Notes are shown as plain text, and names and details have their special characters escaped.
+
+**Cuisine and type are dropdowns that accept new entries.** A fixed list would always be missing something, and a plain text box would collect "Thai", "thai" and "THAI". The form also reuses a saved spelling when only the capital letters differ. It can't tell that "Thai food" means "Thai", so that part is up to me.
+
+**The form empties after a save but not after a mistake.** Streamlit's `clear_on_submit` option clears it either way, which would throw away everything typed when only the name was missing. We give the form a new key after each save instead.
