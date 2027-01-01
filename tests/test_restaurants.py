@@ -5,8 +5,10 @@ import pytest
 from restaurant_tracker.database import connect
 from restaurant_tracker.restaurants import (
     add_restaurant,
+    delete_restaurant,
     get_restaurant,
     list_restaurants,
+    update_restaurant,
 )
 
 
@@ -64,3 +66,66 @@ def test_saved_restaurant_is_there_after_reopening(tmp_path):
     second = connect(path)
     assert len(list_restaurants(second)) == 1
     second.close()
+
+
+def test_update_changes_only_the_chosen_restaurant(db):
+    first = add_restaurant(db, "Test Cafe", cuisine="Thai", price=2)
+    second = add_restaurant(db, "Other Cafe", cuisine="Thai", price=2)
+
+    updated = update_restaurant(
+        db, first, name="New Name", cuisine="Lao", type="cafe", price=3, city="Davis"
+    )
+
+    assert updated is True
+    assert dict(get_restaurant(db, first)) == {
+        "id": first,
+        "name": "New Name",
+        "cuisine": "Lao",
+        "type": "cafe",
+        "price": 3,
+        "city": "Davis",
+    }
+    assert get_restaurant(db, second)["name"] == "Other Cafe"
+
+
+def test_invalid_update_keeps_the_old_details(db):
+    new_id = add_restaurant(db, "Test Cafe", price=2)
+    with pytest.raises(sqlite3.IntegrityError):
+        update_restaurant(
+            db, new_id, name="New Name", cuisine=None, type=None, price=9, city=None
+        )
+    assert get_restaurant(db, new_id)["name"] == "Test Cafe"
+    assert get_restaurant(db, new_id)["price"] == 2
+
+
+def test_delete_removes_only_the_chosen_restaurant(db):
+    first = add_restaurant(db, "Test Cafe")
+    second = add_restaurant(db, "Other Cafe")
+    assert delete_restaurant(db, first) is True
+    assert [r["id"] for r in list_restaurants(db)] == [second]
+
+
+def test_restaurant_with_visits_is_not_deleted(db):
+    new_id = add_restaurant(db, "Test Cafe")
+    db.execute(
+        """
+        INSERT INTO visits (restaurant_id, visited_on, would_go_back)
+        VALUES (?, '2026-12-01', 'yes')
+        """,
+        (new_id,),
+    )
+    db.commit()
+
+    with pytest.raises(sqlite3.IntegrityError):
+        delete_restaurant(db, new_id)
+    assert get_restaurant(db, new_id) is not None
+
+
+def test_update_and_delete_report_an_unknown_id(db):
+    assert delete_restaurant(db, 999) is False
+    assert (
+        update_restaurant(
+            db, 999, name="Test Cafe", cuisine=None, type=None, price=None, city=None
+        )
+        is False
+    )

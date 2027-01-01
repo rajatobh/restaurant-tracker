@@ -27,3 +27,30 @@ def list_restaurants(db):
     return db.execute(
         "SELECT * FROM restaurants ORDER BY name COLLATE NOCASE, id"
     ).fetchall()
+
+
+def update_restaurant(db, restaurant_id, name, cuisine, type, price, city):
+    """Replace a restaurant's details. Returns False if the id doesn't exist.
+
+    Every field is required, so a forgotten one can't be blanked by accident.
+    """
+    with db:
+        cursor = db.execute(
+            """
+            UPDATE restaurants
+            SET name = ?, cuisine = ?, type = ?, price = ?, city = ?
+            WHERE id = ?
+            """,
+            (name, cuisine, type, price, city, restaurant_id),
+        )
+    return cursor.rowcount == 1
+
+
+def delete_restaurant(db, restaurant_id):
+    """Delete a restaurant. Returns False if the id doesn't exist.
+
+    Raises sqlite3.IntegrityError if it still has visits, so notes aren't lost.
+    """
+    with db:
+        cursor = db.execute("DELETE FROM restaurants WHERE id = ?", (restaurant_id,))
+    return cursor.rowcount == 1
