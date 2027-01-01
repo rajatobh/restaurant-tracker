@@ -33,3 +33,5 @@ What we tried, what failed, and why we chose each approach.
 **Deleting a restaurant with visits is refused.** SQLite could delete the visits along with it (`ON DELETE CASCADE`), but one wrong click would then wipe out my notes. Deleting the visits first makes it a deliberate choice.
 
 **Editing needs every field.** If the fields were optional, forgetting one would silently blank it. The edit form will have all the values anyway.
+
+**Visits are read with a JOIN.** Restaurant details are stored once and attached when visits are read. Renaming a restaurant therefore updates every past visit, which a test confirms.
